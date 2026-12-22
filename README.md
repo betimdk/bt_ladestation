@@ -17,7 +17,7 @@ Læg stikket tilbage ved at trykke **E** ved ladestanderen, når du har det i h�
 
 ## Telefon-app (lb-phone)
 Appen "EnergiPlus" tilføjes automatisk når lb-phone kører. Den viser priser, kvitteringer og de nærmeste
-ladestandere med GPS-knap. Læg dit eget ikon i `app/logo.png`.
+ladestandere med GPS-knap.
 
 ## Performance
 Ingen per-frame loops. Én hovedløkke der sover 1,5 sek. langt fra stationer. NUI bruger kun transform/opacity.
