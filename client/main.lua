@@ -1,5 +1,3 @@
--- bt_ladestation (client) – ingen afhængigheder, ingen per-frame loops.
--- Hovedløkken sover 1.5 sek. når du er langt fra alle stationer og ellers 250-750 ms.
 local ST = {}
 for i, c in ipairs(Config.Stationer) do ST[i] = { pos = vec3(c.x, c.y, c.z), h = c.w } end
 local elSet = {}
@@ -14,7 +12,6 @@ local opladerTraad = false
 local function ui(action, data) SendNUIMessage({ action = action, data = data }) end
 local function notify(tekst, type) ui('toast', { tekst = tekst, type = type or 'inform' }) end
 
--- ── Hjælpere ────────────────────────────────────────────────────────────────
 local pending, rid = {}, 0
 RegisterNetEvent('bt_lad:cbr', function(id, res)
     local p = pending[id]
@@ -78,7 +75,6 @@ local function fremdrift(ms, label, mal)
     return ok
 end
 
--- ── Brændstof ───────────────────────────────────────────────────────────────
 local function getFuel(veh)
     local m, r = Config.fuelModus()
     if m == 'statebag' then return Entity(veh).state.fuel end
@@ -92,7 +88,6 @@ local function setFuel(veh, v)
     elseif m == 'native' then SetVehicleFuelLevel(veh, v + 0.0) end
 end
 
--- ── Kabel ───────────────────────────────────────────────────────────────────
 local function dropRope(id)
     local r = ropes[id]
     if r then
@@ -110,7 +105,6 @@ local function lavRope(id, nozzle)
         Wait(0)
     end
     local p = GetEntityCoords(props[id])
-    -- kablet starter i holderen på ladestanderen
     local hold = GetOffsetFromEntityInWorldCoords(props[id], Config.Holder.x, Config.Holder.y, Config.Holder.z)
     local rope = AddRope(hold.x, hold.y, hold.z, 0.0, 0.0, 0.0, 5.0, 1, 2000.0, 0.0, 1.0, false, false, false, 1.0, true, 0.0, 0.0)
     ActivatePhysics(rope)
@@ -132,13 +126,11 @@ AddStateBagChangeHandler('btLadStation', nil, function(bag, _, val)
     end
 end)
 
--- ── Ladestik ────────────────────────────────────────────────────────────────
 local function tilHaand()
     local ped = PlayerPedId()
     AttachEntityToEntity(dyse, ped, GetPedBoneIndex(ped, 0x49D9), 0.13, 0.13, 0.02, -180.0, 0.0, 0.0, true, true, false, true, 1, true)
 end
 
--- Finder ladeporten på bilen (aldrig hjulet) og returnerer offset + rotation i bilens lokale rum
 local function dysePunkt(veh)
     local model = GetEntityModel(veh)
     local base
@@ -157,12 +149,11 @@ local function dysePunkt(veh)
     local ov = Config.DyseModeller[model]
     local o = ov and ov.offset or Config.Dyse.offset
     local r = ov and ov.rotation or Config.Dyse.rotation
-    local side = base.x >= 0.0 and 1.0 or -1.0         -- højre / venstre side
+    local side = base.x >= 0.0 and 1.0 or -1.0
     return vec3(base.x + side * o.x, base.y + o.y, base.z + o.z),
            vec3(r.x, r.y, side > 0 and r.z + 180.0 or r.z)
 end
 
--- blød bevægelse af ladestikket (kun et par hundrede ms per-frame)
 local function glat(mal, ms)
     local fra = GetEntityCoords(dyse)
     DetachEntity(dyse, true, false)
@@ -176,7 +167,6 @@ local function glat(mal, ms)
     end
 end
 
--- loesr stikket, glid det hen til punktet og fastgoer det der (med et lille klik)
 local function fastgoer(mal, rot, ms, ent)
     glat(mal, ms)
     AttachEntityToEntity(dyse, ent, -1, GetOffsetFromEntityGivenWorldCoords(ent, mal.x, mal.y, mal.z),
@@ -238,7 +228,6 @@ RegisterNetEvent('bt_lad:client:clear', function()
     ui('hudSkjul')
 end)
 
--- stikket skal fysisk tilbage i holderen på ladestanderen
 RegisterNetEvent('bt_lad:client:laegTilbage', function(netId, loc)
     CreateThread(function()
         local t = GetGameTimer() + 3000
@@ -252,7 +241,6 @@ RegisterNetEvent('bt_lad:client:laegTilbage', function(netId, loc)
     end)
 end)
 
--- ── Kamera + skærm ──────────────────────────────────────────────────────────
 local function lukKiosk()
     if not uiAaben then return end
     SetNuiFocus(false, false)
@@ -276,7 +264,6 @@ local function aabenKiosk(id)
     local pos = ST[id].pos
     local prop = props[id]
 
-    -- vend mod ladestanderen
     TaskTurnPedToFaceCoord(ped, pos.x, pos.y, pos.z, 700)
     Wait(700)
     loadAnim('amb@prop_human_atm@male@idle_a')
@@ -314,7 +301,6 @@ RegisterNUICallback('luk', function(_, cb)
     CreateThread(lukKiosk)
 end)
 
--- ── Opladning ───────────────────────────────────────────────────────────────
 local function saetLadestik(veh)
     if not dyse or session then return end
     local o = dysePunkt(veh)
@@ -363,7 +349,6 @@ RegisterNetEvent('bt_lad:client:ended', function(r)
     if r.kwh > 0 and r.aarsag ~= 'afbrudt' then PlaySoundFrontend(-1, 'CHALLENGE_UNLOCKED', 'HUD_AWARDS', true) end
 end)
 
--- biler under opladning (tråd kører kun mens der er biler i listen)
 local function startOpladerTraad()
     if opladerTraad then return end
     opladerTraad = true
@@ -405,7 +390,6 @@ RegisterNetEvent('bt_lad:client:driveable', function(netId)
     end
 end)
 
--- ── Props ───────────────────────────────────────────────────────────────────
 local function spawnProp(id)
     if props[id] and DoesEntityExist(props[id]) then return end
     local model = `electric_charger`
@@ -432,7 +416,6 @@ local function fjernProp(id)
     end
 end
 
--- ── Interaktion (tast via RegisterKeyMapping – ingen per-frame polling) ─────
 local function saetCtx(nytt)
     local key = nytt and (nytt.typ .. (nytt.id or '') .. (nytt.veh or '')) or nil
     if key == ctxKey then ctx = nytt return end
@@ -490,7 +473,6 @@ CreateThread(function()
             end
         end
 
-        -- rydder op hvis ladestikket forsvandt, eller kablet er for kort
         if dyse and not session then
             if not DoesEntityExist(dyse) or not dyseLoc then
                 dyse, dyseLoc, betaling = nil, nil, nil
@@ -503,7 +485,6 @@ CreateThread(function()
             end
         end
 
-        -- ladepanel kun i nærheden af stationen
         if session then
             local skal = #(pc - ST[session.loc].pos) <= A.hud
             if skal ~= hudSynlig then
@@ -512,7 +493,6 @@ CreateThread(function()
             end
         end
 
-        -- hvad kan man gøre lige nu?
         local nytt
         if not uiAaben and not optaget then
             if session then
