@@ -1,6 +1,6 @@
 # bt_ladestation v2
 
-Ladestationer til elbiler. Ingen afhængigheder (ingen ox_lib, ox_target, Renewed-Lib).
+Ladestationer til elbiler. Ingen afhængigheder.
 
 ## Installation
 1. Læg mappen i `resources` og tilføj `ensure bt_ladestation` EFTER dit framework og fuel-script.
