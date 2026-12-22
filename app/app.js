@@ -20,9 +20,11 @@ if (typeof onNuiEvent !== 'function') {
 }
 
 const $ = (s) => document.querySelector(s);
+const text = (s, v) => { const el = $(s); if (el) el.textContent = v; };
+const vis = (s, show) => { const el = $(s); if (el) el.classList.toggle('skjult', !show); };
 const fmtKr = (n) => `${Number(n || 0).toLocaleString('da-DK', { maximumFractionDigits: 0 })} kr`;
 const fmtKwh = (n) => `${Number(n || 0).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kWh`;
-const klokke = (ts) => new Date(ts * 1000).toLocaleString('da-DK', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+const klokke = (ts) => new Date((Number(ts) || 0) * 1000).toLocaleString('da-DK', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 const metodeNavn = (m) => (m === 'cash' ? 'Kontant' : 'Kort');
 const tidTekst = (s) => (s >= 60 ? `${Math.floor(s / 60)} min` : `${s} sek`);
 const distTekst = (m) => (m > 999 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`);
@@ -35,7 +37,7 @@ function hent() {
   fetchNui('appData').then((d) => {
     if (!d || d.err) return visTom('#stationTom', 'Kunne ikke hente data – prøv igen om lidt.');
     data = d;
-    $('#stationTom').classList.add('skjult');
+    vis('#stationTom', false);
     tegn();
   }).catch(() => visTom('#stationTom', 'Kunne ikke hente data – prøv igen om lidt.'));
   hentKvit();
@@ -45,89 +47,124 @@ function hentKvit() {
   fetchNui('appKvit').then((l) => tegnKvit(Array.isArray(l) ? l : [])).catch(() => {});
 }
 
-function visTom(sel, tekst) {
-  const el = $(sel);
-  el.textContent = tekst;
-  el.classList.remove('skjult');
+function visTom(sel, msg) {
+  text(sel, msg);
+  vis(sel, true);
 }
 
 function tegn() {
-  $('#brand').textContent = data.brand || 'EnergiPlus';
-  $('#iPris').textContent = `${Number(data.pris).toLocaleString('da-DK')} kr`;
-  $('#iBatteri').textContent = `${Number(data.batteri).toLocaleString('da-DK')} kWh`;
-  $('#iHastighed').textContent = `${data.hastighed} %/sek.`;
-  $('#iFuld').textContent = fmtKr(data.pris * data.batteri);
-  $('#iAntal').textContent = (data.stationer || []).length;
+  if (!data) return;
+  const pris = Number(data.pris) || 0;
+  const batteri = Number(data.batteri) || 0;
+  const stationer = Array.isArray(data.stationer) ? data.stationer : [];
+  text('#brand', data.brand || 'EnergiPlus');
+  text('#iPris', `${pris.toLocaleString('da-DK')} kr`);
+  text('#iBatteri', `${batteri.toLocaleString('da-DK')} kWh`);
+  text('#iHastighed', `${data.hastighed ?? 0} %/sek.`);
+  text('#iFuld', fmtKr(pris * batteri));
+  text('#iAntal', String(stationer.length));
   tegnStationer();
 }
 
 function tegnStationer() {
   const ul = $('#stationListe');
-  ul.innerHTML = '';
-  let stationer = [...(data.stationer || [])];
+  if (!ul || !data) return;
+  ul.replaceChildren();
+
+  let list = Array.isArray(data.stationer) ? [...data.stationer] : [];
   if (egnePos) {
-    stationer.forEach((s) => { s.afstand = Math.hypot(s.x - egnePos.x, s.y - egnePos.y); });
-    stationer.sort((a, b) => a.afstand - b.afstand);
+    list = list
+      .map((s) => ({ ...s, _dist: Math.hypot((Number(s.x) || 0) - egnePos.x, (Number(s.y) || 0) - egnePos.y) }))
+      .sort((a, b) => a._dist - b._dist);
   }
   if (soegning) {
     const q = soegning.toLowerCase();
-    stationer = stationer.filter((s) => s.navn.toLowerCase().includes(q) || String(s.id) === q);
+    list = list.filter((s) => String(s.navn || '').toLowerCase().includes(q) || String(s.id ?? '').toLowerCase() === q);
   }
-  $('#sogTom').classList.toggle('skjult', stationer.length > 0 || !!soegning === false);
 
-  for (const s of stationer) {
+  for (const s of list) {
     const li = document.createElement('li');
     li.className = 'station';
-    li.innerHTML = `
-      <div class="kol">
-        <b>${s.navn}</b>
-        <div class="meta">${s.afstand != null ? distTekst(s.afstand) : 'afstand ukendt'}</div>
-      </div>
-      <button class="gps-knap">Sæt GPS</button>`;
-    li.querySelector('.gps-knap').addEventListener('click', (e) => {
+
+    const kol = document.createElement('div');
+    kol.className = 'kol';
+    const b = document.createElement('b');
+    b.textContent = s.navn || '';
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = s._dist != null ? distTekst(s._dist) : 'afstand ukendt';
+    kol.append(b, meta);
+
+    const knap = document.createElement('button');
+    knap.type = 'button';
+    knap.className = 'gps-knap';
+    knap.textContent = 'Sæt GPS';
+    knap.addEventListener('click', (e) => {
       e.stopPropagation();
-      const knap = e.currentTarget;
       knap.classList.add('sat');
       knap.textContent = '✓ GPS sat';
       setTimeout(() => { knap.classList.remove('sat'); knap.textContent = 'Sæt GPS'; }, 1500);
       fetchNui('appGps', { id: s.id });
     });
+
+    li.append(kol, knap);
     ul.appendChild(li);
   }
-  if (!stationer.length && soegning) {
-    visTom('#stationTom', `Ingen stationer matcher "${soegning}".`);
-  } else if (!stationer.length) {
-    visTom('#stationTom', 'Henter stationer…');
-  } else {
-    $('#stationTom').classList.add('skjult');
-  }
-  $('#sogTom').classList.add('skjult');
+
+  vis('#sogTom', false);
+  if (!list.length && soegning) visTom('#stationTom', `Ingen stationer matcher "${soegning}".`);
+  else if (!list.length) visTom('#stationTom', 'Henter stationer…');
+  else vis('#stationTom', false);
 }
 
 function tegnKvit(liste) {
   const ul = $('#kvitListe');
-  ul.innerHTML = '';
-  $('#kvitTom').classList.toggle('skjult', liste.length > 0);
-  $('#kvitSum').classList.toggle('skjult', liste.length === 0);
+  if (!ul) return;
+  ul.replaceChildren();
+  vis('#kvitTom', liste.length === 0);
+  vis('#kvitSum', liste.length > 0);
 
-  let kwh = 0, pris = 0;
+  let kwh = 0;
+  let pris = 0;
   for (const k of liste) { kwh += Number(k.kwh) || 0; pris += Number(k.pris) || 0; }
-  $('#sumAntal').textContent = liste.length;
-  $('#sumKwh').textContent = fmtKwh(kwh);
-  $('#sumPris').textContent = fmtKr(pris);
+  text('#sumAntal', String(liste.length));
+  text('#sumKwh', fmtKwh(kwh));
+  text('#sumPris', fmtKr(pris));
 
   for (const k of liste) {
     const li = document.createElement('li');
     li.className = 'kvit';
-    const fejl = /ikke penge|fjernet|afbrudt/i.test(k.aarsag || '');
-    li.innerHTML = `
-      <div class="top">
-        <span class="m ${fejl ? 'advarsel' : 'ok'}">${fejl ? '!' : '✓'}</span>
-        <b>${fmtKr(k.pris)}</b>
-        <span class="meta">${klokke(k.tid)}</span>
-      </div>
-      <div class="detalje"><span>${fmtKwh(k.kwh)} · ${k.fra}% → ${k.til}%</span><span>${metodeNavn(k.metode)}</span></div>
-      <div class="detalje"><span>${k.aarsag}</span><span>${k.varighed ? tidTekst(k.varighed) : ''}</span></div>`;
+    const fejl = /ikke penge|fjernet|afbrudt/i.test(String(k.aarsag || ''));
+
+    const top = document.createElement('div');
+    top.className = 'top';
+    const badge = document.createElement('span');
+    badge.className = `m ${fejl ? 'advarsel' : 'ok'}`;
+    badge.textContent = fejl ? '!' : '✓';
+    const b = document.createElement('b');
+    b.textContent = fmtKr(k.pris);
+    const tid = document.createElement('span');
+    tid.className = 'meta';
+    tid.textContent = klokke(k.tid);
+    top.append(badge, b, tid);
+
+    const d1 = document.createElement('div');
+    d1.className = 'detalje';
+    const d1a = document.createElement('span');
+    d1a.textContent = `${fmtKwh(k.kwh)} · ${k.fra ?? ''}% → ${k.til ?? ''}%`;
+    const d1b = document.createElement('span');
+    d1b.textContent = metodeNavn(k.metode);
+    d1.append(d1a, d1b);
+
+    const d2 = document.createElement('div');
+    d2.className = 'detalje';
+    const d2a = document.createElement('span');
+    d2a.textContent = k.aarsag || '';
+    const d2b = document.createElement('span');
+    d2b.textContent = k.varighed ? tidTekst(Number(k.varighed) || 0) : '';
+    d2.append(d2a, d2b);
+
+    li.append(top, d1, d2);
     ul.appendChild(li);
   }
 }
@@ -138,14 +175,17 @@ document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () 
   if (t.classList.contains('aktiv')) return;
   document.querySelectorAll('.tab').forEach((x) => x.classList.remove('aktiv'));
   t.classList.add('aktiv');
-  ['stationer', 'kvit', 'info'].forEach((f) => $(`#fane-${f}`).classList.toggle('skjult', f !== t.dataset.fane));
+  ['stationer', 'kvit', 'info'].forEach((f) => vis(`#fane-${f}`, f === t.dataset.fane));
   if (t.dataset.fane === 'kvit') hentKvit();
 }));
 
-$('#sogning').addEventListener('input', (e) => {
-  soegning = e.target.value.trim();
-  tegnStationer();
-});
+const sogEl = $('#sogning');
+if (sogEl) {
+  sogEl.addEventListener('input', (e) => {
+    soegning = e.target.value.trim();
+    tegnStationer();
+  });
+}
 
 hent();
 setInterval(hent, 30000);

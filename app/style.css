@@ -30,7 +30,6 @@ body {
   padding: 12px;
 }
 
-/* Header */
 header {
   display: flex;
   align-items: center;
@@ -61,7 +60,6 @@ h1 {
   font-size: 11px;
 }
 
-/* Tabs */
 nav {
   display: flex;
   gap: 4px;
@@ -93,7 +91,6 @@ nav {
   border-color: var(--border);
 }
 
-/* Pages */
 section.skjult {
   display: none;
 }
@@ -109,7 +106,6 @@ section.skjult {
   padding: 20px 10px;
 }
 
-/* Search */
 .sog-boks {
   margin-bottom: 10px;
 }
@@ -129,7 +125,6 @@ section.skjult {
   border-color: var(--muted);
 }
 
-/* Summary */
 .sum {
   display: flex;
   gap: 6px;
@@ -156,7 +151,6 @@ section.skjult {
   font-variant-numeric: tabular-nums;
 }
 
-/* Lists */
 .liste {
   list-style: none;
   display: flex;
@@ -200,7 +194,6 @@ section.skjult {
   border-color: var(--accent);
 }
 
-/* GPS button */
 .gps-knap {
   padding: 6px 10px;
   border: 1px solid var(--border);
@@ -219,7 +212,6 @@ section.skjult {
   color: #7ee787;
 }
 
-/* Receipts */
 .kvit {
   display: flex;
   flex-direction: column;
@@ -276,7 +268,6 @@ section.skjult {
   color: var(--text);
 }
 
-/* Info cards */
 .kort {
   background: var(--surface);
   border: 1px solid var(--border);

@@ -14,43 +14,57 @@ local function kald(navn, ...)
     pending[id] = p
     TriggerServerEvent('bt_lad:cb', navn, id, ...)
     SetTimeout(6000, function()
-        if pending[id] then pending[id] = nil p:resolve(nil) end
+        if pending[id] then
+            pending[id] = nil
+            p:resolve(nil)
+        end
     end)
     return Citizen.Await(p)
 end
 
+local registreretNu = false
+
 local function registrer()
+    if registreretNu then return end
+    local resName = GetCurrentResourceName()
     local ok, err = pcall(function()
         exports['lb-phone']:AddCustomApp({
             identifier = APP,
             name = Config.Navn,
             description = 'Se kvitteringer, priser og find de nærmeste ladestandere.',
             developer = 'BT',
-            ui = GetCurrentResourceName() .. '/app/index.html',
-            icon = ('https://cfx-nui-%s/app/logo.png'):format(GetCurrentResourceName()),
+            ui = resName .. '/app/index.html',
+            icon = ('https://cfx-nui-%s/app/logo.png'):format(resName),
             defaultApp = true,
             size = 512,
         })
     end)
     if ok then
+        registreretNu = true
         print(('[bt_ladestation] telefon-appen "%s" er tilføjet.'):format(Config.Navn))
     else
         print('[bt_ladestation] telefon-appen: ' .. tostring(err))
     end
 end
 
+AddEventHandler('onResourceStart', function(res)
+    if res ~= 'lb-phone' then return end
+    registreretNu = false
+    CreateThread(function()
+        Wait(1000)
+        registrer()
+    end)
+end)
+
 CreateThread(function()
-    while GetResourceState('lb-phone') ~= 'started' do Wait(1000) end
-    while not exports['lb-phone'].AddCustomApp do Wait(500) end
+    while GetResourceState('lb-phone') ~= 'started' do
+        Wait(1000)
+    end
+    while not exports['lb-phone'].AddCustomApp do
+        Wait(500)
+    end
     Wait(500)
     registrer()
-
-    AddEventHandler('onResourceStart', function(res)
-        if res == 'lb-phone' then
-            Wait(1000)
-            registrer()
-        end
-    end)
 end)
 
 RegisterNUICallback('appData', function(_, cb)
@@ -68,7 +82,8 @@ RegisterNUICallback('appAabnet', function(_, cb)
 end)
 
 RegisterNUICallback('appGps', function(d, cb)
-    local s = Config.Stationer[tonumber(d and d.id)]
+    local id = type(d) == 'table' and tonumber(d.id) or nil
+    local s = id and Config.Stationer[id] or nil
     if s then
         SetNewWaypoint(s.x, s.y)
         StartGpsCustomRoute(s.x, s.y, s.z, 4, 1.0, 1.0, 15.0, true, true)
@@ -79,10 +94,14 @@ end)
 CreateThread(function()
     while true do
         Wait(3000)
-        local ok, aaben = pcall(function() return exports['lb-phone']:IsPhoneOpen() end)
+        local ok, aaben = pcall(function()
+            return exports['lb-phone']:IsPhoneOpen()
+        end)
         if ok and aaben then
             local c = GetEntityCoords(PlayerPedId())
-            exports['lb-phone']:SendCustomAppMessage(APP, { appPos = { x = c.x, y = c.y } })
+            pcall(function()
+                exports['lb-phone']:SendCustomAppMessage(APP, { appPos = { x = c.x, y = c.y } })
+            end)
         end
     end
 end)

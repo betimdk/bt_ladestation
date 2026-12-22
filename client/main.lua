@@ -1,7 +1,12 @@
 local ST = {}
-for i, c in ipairs(Config.Stationer) do ST[i] = { pos = vec3(c.x, c.y, c.z), h = c.w } end
+for i, c in ipairs(Config.Stationer) do
+    ST[i] = { pos = vec3(c.x, c.y, c.z), h = c.w }
+end
+
 local elSet = {}
-for _, h in ipairs(Config.ElBiler) do elSet[h] = true end
+for _, h in ipairs(Config.ElBiler) do
+    elSet[h] = true
+end
 
 local props, ropes, dyseStation, oplader = {}, {}, {}, {}
 local dyse, dyseLoc, betaling, session
@@ -9,8 +14,13 @@ local uiAaben, kioskLoc, cam1, cam2, optaget = false, nil, nil, nil, false
 local ctx, ctxKey, hudSynlig = nil, nil, false
 local opladerTraad = false
 
-local function ui(action, data) SendNUIMessage({ action = action, data = data }) end
-local function notify(tekst, type) ui('toast', { tekst = tekst, type = type or 'inform' }) end
+local function ui(action, data)
+    SendNUIMessage({ action = action, data = data })
+end
+
+local function notify(tekst, type)
+    ui('toast', { tekst = tekst, type = type or 'inform' })
+end
 
 local pending, rid = {}, 0
 RegisterNetEvent('bt_lad:cbr', function(id, res)
@@ -24,7 +34,12 @@ local function kald(navn, ...)
     local id, p = rid, promise.new()
     pending[id] = p
     TriggerServerEvent('bt_lad:cb', navn, id, ...)
-    SetTimeout(6000, function() if pending[id] then pending[id] = nil p:resolve(nil) end end)
+    SetTimeout(6000, function()
+        if pending[id] then
+            pending[id] = nil
+            p:resolve(nil)
+        end
+    end)
     return Citizen.Await(p)
 end
 
@@ -51,15 +66,21 @@ local function loadAnim(d)
     if HasAnimDictLoaded(d) then return end
     RequestAnimDict(d)
     local t = GetGameTimer() + 3000
-    while not HasAnimDictLoaded(d) and GetGameTimer() < t do Wait(10) end
+    while not HasAnimDictLoaded(d) and GetGameTimer() < t do
+        Wait(10)
+    end
 end
 
 local FILL_D, FILL_C = 'timetable@gardener@filling_can', 'gar_ig_5_filling_can'
 local blokeret = { 30, 31, 21, 22, 23, 24, 25, 44, 75 }
+
 local function fremdrift(ms, label, mal)
     optaget = true
     local ped = PlayerPedId()
-    if mal then TaskTurnPedToFaceCoord(ped, mal.x, mal.y, mal.z, 500) Wait(450) end
+    if mal then
+        TaskTurnPedToFaceCoord(ped, mal.x, mal.y, mal.z, 500)
+        Wait(450)
+    end
     loadAnim(FILL_D)
     TaskPlayAnim(ped, FILL_D, FILL_C, 6.0, -4.0, -1, 49, 0, false, false, false)
     ui('progress', { ms = ms, label = label })
@@ -104,7 +125,6 @@ local function lavRope(id, nozzle)
         if GetGameTimer() > t then return end
         Wait(0)
     end
-    local p = GetEntityCoords(props[id])
     local hold = GetOffsetFromEntityInWorldCoords(props[id], Config.Holder.x, Config.Holder.y, Config.Holder.z)
     local rope = AddRope(hold.x, hold.y, hold.z, 0.0, 0.0, 0.0, 5.0, 1, 2000.0, 0.0, 1.0, false, false, false, 1.0, true, 0.0, 0.0)
     ActivatePhysics(rope)
@@ -196,19 +216,24 @@ end
 
 RegisterCommand('btlad_holder', function(_, a)
     if not Config.Debug or #a < 3 then return end
-    Config.Holder = vec3(tonumber(a[1]) + 0.0, tonumber(a[2]) + 0.0, tonumber(a[3]) + 0.0)
-    print(('Config.Holder = vec3(%s, %s, %s)'):format(a[1], a[2], a[3]))
+    local x, y, z = tonumber(a[1]), tonumber(a[2]), tonumber(a[3])
+    if not x or not y or not z then return end
+    Config.Holder = vec3(x + 0.0, y + 0.0, z + 0.0)
+    print(('Config.Holder = vec3(%s, %s, %s)'):format(x, y, z))
 end, false)
 
 RegisterCommand('btlad_dyse', function(_, a)
     if not Config.Debug or #a < 6 then return end
-    Config.Dyse.offset = vec3(tonumber(a[1]) + 0.0, tonumber(a[2]) + 0.0, tonumber(a[3]) + 0.0)
-    Config.Dyse.rotation = vec3(tonumber(a[4]) + 0.0, tonumber(a[5]) + 0.0, tonumber(a[6]) + 0.0)
+    local ox, oy, oz = tonumber(a[1]), tonumber(a[2]), tonumber(a[3])
+    local rx, ry, rz = tonumber(a[4]), tonumber(a[5]), tonumber(a[6])
+    if not ox or not oy or not oz or not rx or not ry or not rz then return end
+    Config.Dyse.offset = vec3(ox + 0.0, oy + 0.0, oz + 0.0)
+    Config.Dyse.rotation = vec3(rx + 0.0, ry + 0.0, rz + 0.0)
     if session and dyse and DoesEntityExist(session.veh) then
         local o, r = dysePunkt(session.veh)
         AttachEntityToEntity(dyse, session.veh, -1, o.x, o.y, o.z, r.x, r.y, r.z, true, true, false, false, 2, true)
     end
-    print(('Config.Dyse = { offset = vec3(%s, %s, %s), rotation = vec3(%s, %s, %s) }'):format(a[1], a[2], a[3], a[4], a[5], a[6]))
+    print(('Config.Dyse = { offset = vec3(%s, %s, %s), rotation = vec3(%s, %s, %s) }'):format(ox, oy, oz, rx, ry, rz))
 end, false)
 
 RegisterNetEvent('bt_lad:client:tagDyse', function(netId, id, metode)

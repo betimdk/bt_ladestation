@@ -1,4 +1,4 @@
-local KVIT_MAPPE = GetResourcePath(GetCurrentResourceName()) .. '/serverdata'
+local KVIT_MAPPE = 'serverdata'
 local maxKvit = 500
 local Kvit = {}
 
@@ -12,33 +12,35 @@ local aarsagNavn = {
 
 App = {}
 
-local function filNavn(id)
-    return ('%s/%s.json'):format(KVIT_MAPPE, id:gsub('[^%w_]', '_'))
+local function filSti(id)
+    local sikkerId = id:gsub('[^%w_]', '_')
+    return ('%s/%s.json'):format(KVIT_MAPPE, sikkerId)
 end
 
 local function laes(id)
-    local f = io.open(filNavn(id), 'r')
-    if not f then return nil end
-    local indhold = f:read('*a')
-    f:close()
-    local data = json.decode(indhold)
-    return type(data) == 'table' and data or nil
+    local res = GetCurrentResourceName()
+    local raw = LoadResourceFile(res, filSti(id))
+    if not raw or raw == '' then return nil end
+
+    local ok, data = pcall(json.decode, raw)
+    if not ok or type(data) ~= 'table' then return nil end
+    return data
 end
 
 local function gem(id, liste)
-    local f = io.open(filNavn(id), 'w')
-    if not f then
-        os.execute(('mkdir "%s"'):format(KVIT_MAPPE))
-        f = io.open(filNavn(id), 'w')
-        if not f then print('[bt_ladestation] kunne ikke gemme kvitteringer til ' .. filNavn(id)) return end
+    local res = GetCurrentResourceName()
+    local ok, encoded = pcall(json.encode, liste)
+    if not ok or not encoded then return end
+
+    local gemt = SaveResourceFile(res, filSti(id), encoded, -1)
+    if not gemt then
+        print(('[bt_ladestation] kunne ikke gemme kvitteringer til %s'):format(filSti(id)))
     end
-    f:write(json.encode(liste))
-    f:close()
 end
 
 local function idFor(src)
     for _, id in ipairs(GetPlayerIdentifiers(src)) do
-        if id:find('license:') then return id end
+        if id:find('license:', 1, true) then return id end
     end
     return nil
 end
@@ -50,14 +52,14 @@ function App.gemKvit(src, loc, r)
     local list = laes(id) or {}
     table.insert(list, 1, {
         tid      = os.time(),
-        kwh      = math.max(0, r.kwh or 0),
-        pris     = r.pris or 0,
+        kwh      = math.max(0, tonumber(r.kwh) or 0),
+        pris     = tonumber(r.pris) or 0,
         metode   = r.metode,
         aarsag   = aarsagNavn[r.aarsag] or 'Afsluttet',
         station  = loc,
-        fra      = math.floor(r.fra or 0),
-        til      = math.floor(r.til or 0),
-        varighed = r.tid or 0,
+        fra      = math.floor(tonumber(r.fra) or 0),
+        til      = math.floor(tonumber(r.til) or 0),
+        varighed = tonumber(r.tid) or 0,
     })
     while #list > maxKvit do table.remove(list) end
     gem(id, list)
@@ -101,9 +103,9 @@ function App.data()
         }
     end
     return {
-        pris   = Config.Pris.perKwh,
-        batteri = Config.Pris.batteriKwh,
-        brand  = Config.Navn,
+        pris      = Config.Pris.perKwh,
+        batteri   = Config.Pris.batteriKwh,
+        brand     = Config.Navn,
         hastighed = Config.Opladning.procentPerSekund,
         stationer = stationer,
     }
