@@ -16,7 +16,6 @@ gå til bilen og tryk **E** for at sætte stikket i → tryk **E** ved bilen for
 Læg stikket tilbage ved at trykke **E** ved ladestanderen, når du har det i hånden.
 
 ## Krav
-ox_target
 lb-phone
 
 ## Telefon-app (lb-phone)
