@@ -1,10 +1,5 @@
-// EnergiPlus – telefon-app til lb-phone.
-// Virker med eller uden lb-phone's globale fetchNui/onNuiEvent: vi laver vores
-// egne, hvis de ikke findes, så appen aldrig dør med ReferenceError.
-
 const RESSOURCE = 'bt_ladestation';
 
-// ── Bro (fallback) ───────────────────────────────────────────────────────────
 if (typeof fetchNui !== 'function') {
   window.fetchNui = (ev, d = {}) =>
     fetch(`https://${RESSOURCE}/${ev}`, {
@@ -15,8 +10,6 @@ if (typeof fetchNui !== 'function') {
 }
 
 if (typeof onNuiEvent !== 'function') {
-  // lb-phone sender custom app-beskeder som message-events. Vi tager imod både
-  // { action, data } og { nøgle: værdi }-formen.
   window.onNuiEvent = (ev, cb) =>
     window.addEventListener('message', (e) => {
       const d = e.data;
@@ -26,7 +19,6 @@ if (typeof onNuiEvent !== 'function') {
     });
 }
 
-// ── Hjælpere ─────────────────────────────────────────────────────────────────
 const $ = (s) => document.querySelector(s);
 const fmtKr = (n) => `${Number(n || 0).toLocaleString('da-DK', { maximumFractionDigits: 0 })} kr`;
 const fmtKwh = (n) => `${Number(n || 0).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kWh`;
@@ -39,7 +31,6 @@ let data = null;
 let egnePos = null;
 let soegning = '';
 
-// ── Data ─────────────────────────────────────────────────────────────────────
 function hent() {
   fetchNui('appData').then((d) => {
     if (!d || d.err) return visTom('#stationTom', 'Kunne ikke hente data – prøv igen om lidt.');
@@ -60,7 +51,6 @@ function visTom(sel, tekst) {
   el.classList.remove('skjult');
 }
 
-// ── Info-fanen ───────────────────────────────────────────────────────────────
 function tegn() {
   $('#brand').textContent = data.brand || 'EnergiPlus';
   $('#iPris').textContent = `${Number(data.pris).toLocaleString('da-DK')} kr`;
@@ -71,7 +61,6 @@ function tegn() {
   tegnStationer();
 }
 
-// ── Stationer (med søgning + GPS) ────────────────────────────────────────────
 function tegnStationer() {
   const ul = $('#stationListe');
   ul.innerHTML = '';
@@ -115,7 +104,6 @@ function tegnStationer() {
   $('#sogTom').classList.add('skjult');
 }
 
-// ── Kvitteringer ─────────────────────────────────────────────────────────────
 function tegnKvit(liste) {
   const ul = $('#kvitListe');
   ul.innerHTML = '';
@@ -144,10 +132,8 @@ function tegnKvit(liste) {
   }
 }
 
-// egen position – opdaterer afstandene mens appen er åben
 onNuiEvent('appPos', (pos) => { egnePos = pos; if (data) tegnStationer(); });
 
-// ── Faner + søgning ──────────────────────────────────────────────────────────
 document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
   if (t.classList.contains('aktiv')) return;
   document.querySelectorAll('.tab').forEach((x) => x.classList.remove('aktiv'));
@@ -162,4 +148,4 @@ $('#sogning').addEventListener('input', (e) => {
 });
 
 hent();
-setInterval(hent, 30000);   // hold priser og kvitteringer friske mens appen er åben
+setInterval(hent, 30000);
