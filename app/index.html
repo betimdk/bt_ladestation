@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header>
+    <img src="logo.png" alt="" id="logo" onerror="this.classList.add('mangler')">
+    <div><h1 id="brand">EnergiPlus</h1><p class="sub">Ladestationer · elnettet venter</p></div>
+  </header>
+
+  <nav>
+    <button class="tab aktiv" data-fane="stationer">Stationer</button>
+    <button class="tab" data-fane="kvit">Kvitteringer</button>
+    <button class="tab" data-fane="info">Info</button>
+  </nav>
+
+  <!-- STATIONER -->
+  <section id="fane-stationer">
+    <div class="sog-boks">
+      <input id="sogning" type="text" placeholder="Søg station…" autocomplete="off">
+    </div>
+    <ul id="stationListe" class="liste"></ul>
+    <p id="stationTom" class="hint tom skjult">Henter stationer…</p>
+    <p id="sogTom" class="hint tom skjult"></p>
+  </section>
+
+  <!-- KVITTERINGER -->
+  <section id="fane-kvit" class="skjult">
+    <div id="kvitSum" class="sum skjult">
+      <div><span>Opladninger</span><b id="sumAntal">0</b></div>
+      <div><span>Energi</span><b id="sumKwh">0 kWh</b></div>
+      <div><span>Brugt</span><b id="sumPris">0 kr</b></div>
+    </div>
+    <ul id="kvitListe" class="liste"></ul>
+    <p id="kvitTom" class="hint tom skjult">Ingen opladninger endnu. Sæt bilen ved en ladestander for at komme i gang.</p>
+  </section>
+
+  <!-- INFO -->
+  <section id="fane-info" class="skjult">
+    <div class="kort hoved">
+      <div class="pris-stor"><span>Pris lige nu</span><b id="iPris">–</b><em>pr. kWh</em></div>
+    </div>
+    <div class="kort">
+      <div class="raekke"><span>Batteristørrelse</span><b id="iBatteri">–</b></div>
+      <div class="raekke"><span>Ladehastighed</span><b id="iHastighed">–</b></div>
+      <div class="raekke"><span>Fuld opladning koster</span><b id="iFuld">–</b></div>
+      <div class="raekke"><span>Ladestandere i nettet</span><b id="iAntal">–</b></div>
+    </div>
+    <p class="hint">Sæt bilen ved en ladestander og brug den som normalt. Betalingen trækkes løbende, og kvitteringen lander automatisk her i appen.</p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></symbol>
+</defs></svg>
+
+<div id="toasts"></div>
+<div id="prompt" class="hidden"><kbd id="pTast">E</kbd><span id="pTekst"></span></div>
+<div id="prog" class="hidden"><span id="progLabel"></span><div class="pbar"><i id="progBar"></i></div></div>
+
+<div id="kiosk" class="hidden">
+  <div class="screen">
+    <div class="glow"></div>
+    <aside>
+      <div class="logo"><svg class="bolt"><use href="#i-bolt"/></svg><b id="brand">EnergiPlus</b></div>
+      <div class="status"><span class="dot"></span>Online <em id="stationNr"></em></div>
+      <ol class="steps">
+        <li id="s1" class="on"><i>1</i><span>Vælg betaling</span></li>
+        <li id="s2"><i>2</i><span>Tag ladestikket</span></li>
+        <li id="s3"><i>3</i><span>Oplad &amp; betal</span></li>
+      </ol>
+      <div class="pris-boks"><span>Aktuel pris</span><b id="prisKwh">–</b></div>
+      <div class="klok" id="klok"></div>
+    </aside>
+
+    <main>
+      <section id="boot" class="view">
+        <div class="boot-ring"><svg><use href="#i-bolt"/></svg></div>
+        <p id="bootTekst">Starter ladestander…</p>
+        <div class="bar"><i id="bootBar"></i></div>
+      </section>
+
+      <section id="vaelg" class="view hidden">
+        <h1>Hvordan vil du betale?</h1>
+        <p class="sub">Du betaler kun for den strøm du lader. Afregning sker løbende.</p>
+        <div class="cards">
+          <button class="card" id="kCash" data-metode="cash">
+            <div class="ikon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <strong>Kontant</strong><span class="saldo" id="sCash">–</span><em class="advarsel hidden">For lav saldo</em>
+          </button>
+          <button class="card" id="kBank" data-metode="bank">
+            <div class="ikon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div>
+            <strong>Kort</strong><span class="saldo" id="sBank">–</span><em class="advarsel hidden">For lav saldo</em>
+          </button>
+        </div>
+        <button class="annuller" id="annuller">Annuller <kbd>ESC</kbd></button>
+      </section>
+
+      <section id="behandler" class="view hidden">
+        <div class="spinner"></div><p>Godkender betaling…</p>
+      </section>
+
+      <section id="faerdig" class="view hidden">
+        <svg class="check" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg>
+        <h1>Klar til opladning</h1>
+        <p class="sub">Betaling: <b id="valgtMetode"></b><br>Tag ladestikket og sæt det i din bil.</p>
+      </section>
+
+      <section id="fejl" class="view hidden">
+        <svg class="check fejl" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M17 17l18 18M35 17 17 35"/></svg>
+        <h1>Det mislykkedes</h1><p class="sub" id="fejlTekst"></p>
+        <button class="annuller" id="fejlTilbage">Prøv igen</button>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <div class="hud-top"><span class="dot"></span><b>Lader</b><em id="hMetode">Kort</em></div>
+  <div class="ring-wrap">
+    <svg viewBox="0 0 120 120" class="ring">
+      <circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="ringFg" cx="60" cy="60" r="52"/>
+    </svg>
+    <div class="ring-tekst"><b id="hProcent">0</b><span>%</span></div>
+  </div>
+  <div class="tid" id="hTid">00:00</div>
+  <div class="tid-label">Ladetid</div>
+  <div class="batteri"><i id="batFyld"></i></div>
+  <div class="tiles">
+    <div><span>Tid til fuld</span><b id="hEta">–</b></div>
+    <div><span>Energi</span><b id="hKwh">0,00 kWh</b></div>
+    <div class="pris"><span>Pris indtil nu</span><b id="hPris">0 kr</b></div>
+  </div>
+</div>
+
+<div id="kvit" class="hidden">
+  <div class="kvit-top"><svg class="bolt"><use href="#i-bolt"/></svg><div><b>Kvittering</b><span id="kAarsag"></span></div></div>
+  <div class="linje"><span>Ladetid</span><b id="kTid"></b></div>
+  <div class="linje"><span>Opladet</span><b id="kProcent"></b></div>
+  <div class="linje"><span>Energi</span><b id="kKwh"></b></div>
+  <div class="linje"><span>Betalt med</span><b id="kMetode"></b></div>
+  <div class="linje total"><span>I alt</span><b id="kPris"></b></div>
+  <p class="tak">Tak fordi du valgte <span id="kBrand"></span></p>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

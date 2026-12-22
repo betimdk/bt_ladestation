@@ -1,26 +1,26 @@
-# bt_ladestation
+# bt_ladestation v2 (standalone)
 
-**bt_ladestation** er et standalone script til opladning af elbiler i FiveM.
+Ladestationer til elbiler. Ingen afhængigheder (ingen ox_lib, ox_target, Renewed-Lib).
 
-Scriptet gør det muligt at oplade elbiler, som er defineret i `config.lua`. Du kan nemt tilføje flere køretøjer, så scriptet passer til din server.
+## Installation
+1. Læg mappen i `resources` og tilføj `ensure bt_ladestation` EFTER dit framework og fuel-script.
+2. Frameworket findes automatisk (ESX / QBCore / Qbox / vRP). Ellers brug `Config.Custom` i `config.lua`.
+3. Fuel findes automatisk (ox_fuel/Renewed-Fuel, LegacyFuel/ps-fuel/cdn-fuel, ellers native).
 
-Jeg har haft fokus på at gøre systemet så realistisk som muligt med unikke funktioner og et simpelt Basic UI/NUI design. Målet har været at skabe noget, der føles naturligt i spillet, uden unødvendige funktioner eller et overdesignet interface.
+## Brug
+Hvis ladestikket sidder skævt: sæt Config.Debug = true og brug /btlad_dyse x y z rx ry rz live, og kopiér tallene ind i Config.Dyse.
+Hvis stikket ikke rammer holderen på ladestanderen: /btlad_holder x y z og kopiér ind i Config.Holder.
 
-### Features
-- Standalone script
-- Mulighed for selv at tilføje elbiler i `config.lua`
-- Unikke funktioner
-- Simpelt og clean UI/NUI
-- Fokus på realisme
-- Nem konfiguration
+Stil dig ved ladestanderen og tryk **E** (kan ændres i FiveM's tastindstillinger) → vælg Kontant/Kort →
+gå til bilen og tryk **E** for at sætte stikket i → tryk **E** ved bilen for at afslutte.
+Læg stikket tilbage ved at trykke **E** ved ladestanderen, når du har det i hånden.
 
-### Requirements
-- `lb-phone`
-- `ox_target`
+## Telefon-app (lb-phone)
+Appen "EnergiPlus" tilføjes automatisk når lb-phone kører. Den viser priser, kvitteringer og de nærmeste
+ladestandere med GPS-knap. Læg dit eget ikon i `app/logo.png`.
 
-### Installation
-1. Download scriptet.
-2. Placer `bt_ladestation` i din resources-mappe.
-3. Tilføj dine ønskede elbiler i `config.lua`.
-4. Sørg for at dependencies er installeret.
-5. Tilføj `ensure bt_ladestation` til din `server.cfg`.
+## Performance
+Ingen per-frame loops. Én hovedløkke der sover 1,5 sek. langt fra stationer. NUI bruger kun transform/opacity.
+
+## Credits
+Idé og 3D-modeller (`stream/`) stammer fra Renewed-Chargers af FjamZoo & uShifty (Renewed Scripts).
