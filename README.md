@@ -1,4 +1,4 @@
-# bt_ladestation v2 (standalone)
+# bt_ladestation v2
 
 Ladestationer til elbiler. Ingen afhængigheder (ingen ox_lib, ox_target, Renewed-Lib).
 
