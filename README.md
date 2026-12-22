@@ -15,6 +15,10 @@ Stil dig ved ladestanderen og tryk **E** (kan ændres i FiveM's tastindstillinge
 gå til bilen og tryk **E** for at sætte stikket i → tryk **E** ved bilen for at afslutte.
 Læg stikket tilbage ved at trykke **E** ved ladestanderen, når du har det i hånden.
 
+## Krav
+ox_target
+lb-phone
+
 ## Telefon-app (lb-phone)
 Appen "EnergiPlus" tilføjes automatisk når lb-phone kører. Den viser priser, kvitteringer og de nærmeste
 ladestandere med GPS-knap.
